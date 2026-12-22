@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カギ伝説 〜一匹狼の公開鍵とデジタル署名オープンワールド〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="kl-hud">
+        <div class="kl-stat"><span>TIME</span><strong id="hud-time">昼 ☀️</strong></div>
+        <div class="kl-stat"><span>KEYS</span><strong id="hud-keys">0/4</strong></div>
+        <div class="kl-stat"><span>SEALS</span><strong id="hud-seals">0/3</strong></div>
+        <div class="kl-tools">
+            <button type="button" id="btn-daynight" class="kl-btn" onclick="toggleDayNight()">🌙 夜に切替</button>
+            <button type="button" class="kl-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="kl-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="kl-box">
+                <div class="kl-sub">情報I・第5章 // PUBLIC KEY, DIGITAL SIGNATURE &amp; HASH WORLD</div>
+                <h1>カギ伝説 〜一匹狼の公開鍵とデジタル署名オープンワールド〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="カギ伝説 看板イラスト" class="hero-banner-img"></div>
+                <p class="kl-lead">昼☀️と夜🌙が切り替わる広大な暗号大陸で4つの祠をめぐり、公開鍵・秘密鍵・ハッシュ・CA証明書の鍵を集めよう！3つの封印を正しく解けば伝説の城が開く！</p>
+                <div class="kl-mutter"><strong>ホエホエ一匹狼：</strong>「誰かに暗号文を送るときは『相手の公開鍵』、署名するときは『自分の秘密鍵』…絶対まぜるなガル…」</div>
+                <div class="kl-actions">
+                    <button type="button" id="btn-start" class="kl-btn primary kl-pulse" onclick="startApp()">▶ 暗号大陸へ旅立つ！</button>
+                    <button type="button" class="kl-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="kl-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="冒険ステージ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. 昼夜ワールド探索</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. 3つの鍵封印解除</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. CA＆ハイブリッド</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 昼夜オープンワールド探索 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="kl-box">
+                    <div class="stage-head">
+                        <h2>🗺️ S1：昼☀️/夜🌙 暗号大陸（4つの祠のカギを回収）</h2>
+                        <span class="st-badge" id="badge-s1">祠 0/4</span>
+                    </div>
+                    <canvas id="world-cv" width="560" height="190"></canvas>
+                    <div class="shrine-row" id="shrine-row"></div>
+                    <div class="kl-mutter mini" id="s1-msg">上のボタンか4つの祠を選んで鍵の知識を回収しよう！右上「夜に切替」で大陸の空色が変わるガル！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="kl-btn primary" onclick="switchStage(2)">次へ：S2 3つの封印解除 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 3つの鍵封印解除 -->
+            <div id="stage-2" class="stage-pane">
+                <div class="kl-box">
+                    <div class="stage-head">
+                        <h2>🔐 S2：公開鍵・秘密鍵・ハッシュの3封印</h2>
+                        <span class="st-badge" id="badge-s2">封印 0/3</span>
+                    </div>
+                    <p class="kl-lead">「暗号化」「デジタル署名」「改ざん検知」それぞれで使う正しいカギ・仕組みを選んで封印を解こう！</p>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="kl-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="kl-btn primary" onclick="switchStage(3)">次へ：S3 CA＆ハイブリッド ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: CA証明書 & ハイブリッド暗号 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="kl-box">
+                    <div class="stage-head">
+                        <h2>📜 S3：認証局(CA) ＆ ハイブリッド暗号方式</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="hybrid-strip">
+                        <svg viewBox="0 0 460 66" width="100%" style="max-width:460px;">
+                            <rect x="8" y="10" width="130" height="44" rx="8" fill="#14532D" stroke="#FACC15" stroke-width="2"/>
+                            <text x="73" y="29" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">① 本文の暗号化</text>
+                            <text x="73" y="45" fill="#DCFCE7" font-size="10" text-anchor="middle">共通鍵（高速）</text>
+                            <line x1="138" y1="32" x2="165" y2="32" stroke="#FACC15" stroke-width="2"/>
+                            <rect x="165" y="10" width="130" height="44" rx="8" fill="#1E3A8A" stroke="#22D3EE" stroke-width="2"/>
+                            <text x="230" y="29" fill="#7DD3FC" font-size="11" font-weight="bold" text-anchor="middle">② 共通鍵の受渡</text>
+                            <text x="230" y="45" fill="#E0F2FE" font-size="10" text-anchor="middle">公開鍵暗号（安全）</text>
+                            <line x1="295" y1="32" x2="322" y2="32" stroke="#FACC15" stroke-width="2"/>
+                            <rect x="322" y="10" width="130" height="44" rx="8" fill="#581C87" stroke="#E879F9" stroke-width="2"/>
+                            <text x="387" y="29" fill="#F5D0FE" font-size="11" font-weight="bold" text-anchor="middle">③ 本人確認</text>
+                            <text x="387" y="45" fill="#FAE8FF" font-size="10" text-anchor="middle">認証局(CA)証明書</text>
+                        </svg>
+                    </div>
+                    <div id="s3-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="kl-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="kl-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="kl-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="kl-lead">全6問すべて中立SVG図解付き・<code>💡 絞込ガイド</code>対応！送信側・受信側と鍵の向きを図で確認しながら解こう。</p>
+                    <div id="quiz-list"></div>
+                    <div class="kl-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="kl-btn primary" onclick="showClear()">🏆 冒険の証＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="kl-box">
+                <h2>🏆 LEGEND CLEAR!! 4つの祠＆鍵の封印を完全制覇！</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="カギ伝説 クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>回収した祠</span><strong id="clear-keys">0/4</strong></div>
+                    <div class="c-stat"><span>解除した封印</span><strong id="clear-seals">0/3</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="kl-mutter"><strong>ホエホエ一匹狼：</strong>「暗号化は相手の公開鍵、署名は自分の秘密鍵…完璧に覚えたな。今夜は満月の下で遠吠えせず寝るガル…」</div>
+                <div id="passcode-slot"></div>
+                <div class="kl-actions" style="margin-top:12px;">
+                    <button type="button" class="kl-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="kl-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"adventure","guides":{"stage-1":{"text":"4つの祠ボタンをタップして鍵の知識を回収しよう！右上「夜に切替」も試してね！","target":"#shrine-row"},"stage-2":{"text":"「暗号化」「署名」「改ざん検知」それぞれに使う正しいカギを選ぼう！","target":"#s2-checks"},"stage-3":{"text":"ハイブリッド暗号（高速な共通鍵＋安全な公開鍵）とCAの役割を確認しよう！","target":"#s3-checks"},"stage-4":{"text":"図解付き6問に挑戦！送信側・受信側の矢印と鍵の名前を丁寧に照合しよう！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
