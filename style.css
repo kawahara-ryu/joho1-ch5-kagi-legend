@@ -84,3 +84,28 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.22rem); color: var(--gold); }
 .c-stat span { display: block; font-size: 0.72rem; color: #94A3B8; }
 .c-stat strong { font-size: 1.25rem; color: var(--gold); }
 @media (max-width: 560px) { .st-tabs, .shrine-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-banner-img { max-height: 150px; } }
+
+/* === v2.0 理解深化ギミック === */
+.mini-lab-card { background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155; border-radius: 10px; padding: 10px; text-align: center; }
+.lab-mini-title { font-size: 0.78rem; font-weight: 900; color: #FEF08A; margin-bottom: 5px; }
+.lab-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 6px 0; }
+.lab-pill, .lab-act-btn { border: 1.5px solid #475569; background: #1E293B; color: #E2E8F0; border-radius: 8px; padding: 4px 9px; font-size: 0.74rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+.lab-pill.on { border-color: #FACC15; background: #854D0E; color: #FEF08A; }
+.lab-note { font-size: 0.75rem; color: #E2E8F0; line-height: 1.5; }
+.hash-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; }
+.hash-inp { background: #020617; color: #F8FAFC; border: 1.5px solid #38BDF8; border-radius: 8px; padding: 5px 10px; font-size: 0.86rem; width: 170px; max-width: 100%; }
+.hash-out { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.92rem; font-weight: 900; color: #6EE7B7; background: rgba(6, 78, 59, 0.45); border: 1px solid #34D399; border-radius: 8px; padding: 5px 10px; }
+.tora-tbl { width: 100%; border-collapse: collapse; font-size: 0.76rem; margin-top: 6px; }
+.tora-tbl th, .tora-tbl td { border: 1px solid #334155; padding: 4px 6px; text-align: center; }
+.tora-tbl th { background: rgba(30, 58, 138, 0.55); color: #BAE6FD; }
+.chk-fb { display: none; margin-top: 6px; padding: 6px 8px; border-radius: 7px; font-size: 0.75rem; line-height: 1.45; }
+.chk-fb.show { display: block; }
+.chk-fb.ok { background: rgba(16, 185, 129, 0.18); border-left: 3px solid #34D399; color: #ECFDF5; }
+.chk-fb.ng { background: rgba(244, 63, 94, 0.18); border-left: 3px solid #FB7185; color: #FFE4E6; }
+.anat-wrap { margin-top: 7px; }
+.btn-anat-all { background: rgba(30, 58, 138, 0.55); color: #BAE6FD; border: 1.5px solid #60A5FA; border-radius: 8px; padding: 4px 10px; font-size: 0.73rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+.anat-all-box { display: none; margin-top: 6px; flex-direction: column; gap: 4px; }
+.anat-all-box.show { display: flex; }
+.anat-row { border-radius: 7px; padding: 5px 8px; font-size: 0.73rem; line-height: 1.45; display: flex; flex-direction: column; gap: 1px; }
+.anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
+.anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
