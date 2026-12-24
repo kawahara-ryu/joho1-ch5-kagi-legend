@@ -109,3 +109,11 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.22rem); color: var(--gold); }
 .anat-row { border-radius: 7px; padding: 5px 8px; font-size: 0.73rem; line-height: 1.45; display: flex; flex-direction: column; gap: 1px; }
 .anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
 .anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
+/* === v3.0 個別神ギミック === */
+.kg-row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 68px; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.72rem; text-align: left; }
+.kg-track { height: 12px; background: #020617; border: 1px solid #334155; border-radius: 999px; overflow: hidden; }
+.kg-fill { height: 100%; transition: width 0.2s ease; }
+.kg-fill.sym { background: linear-gradient(90deg, #F97316, #FB7185); }
+.kg-fill.pub { background: linear-gradient(90deg, #06B6D4, #34D399); }
+.kg-row strong { font-family: "JetBrains Mono", Consolas, monospace; text-align: right; color: #FEF08A; }
+@media (max-width: 560px) { .kg-row { grid-template-columns: 96px minmax(0, 1fr) 58px; font-size: 0.68rem; } }

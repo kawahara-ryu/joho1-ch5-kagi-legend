@@ -13,6 +13,8 @@ let wolfPos = { x: 48, y: 125 };
 const visited = [false, false, false, false];
 const s2Ok = { 1: false, 2: false, 3: false };
 const s3Ok = { 1: false, 2: false };
+let caVerifyOn = false;
+let keyGraphN = 10;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
@@ -122,8 +124,9 @@ function visitShrine(i) {
     sound.playSuccess();
     document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `🔑 【${SHRINES[i].name}】${SHRINES[i].desc}`);
     const kCnt = visited.filter(Boolean).length;
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 0);
     const b1 = document.getElementById('badge-s1');
-    if (b1) { b1.textContent = `祠 ${kCnt}/4`; if (kCnt === 4) { b1.classList.add('ok'); clearedStages[1] = true; } }
+    if (b1) { b1.textContent = `祠 ${kCnt}/4`; if (kCnt === 4) { b1.classList.add('ok'); clearedStages[1] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 1); } }
     renderShrines(); renderShrineLab(); drawWorld(); updateHud();
 }
 
@@ -158,8 +161,30 @@ function renderKeyLab(fbMsg = '', fbOk = false) {
         ${fbMsg ? `<div class="chk-fb show ${fbOk ? 'ok' : 'ng'}" style="text-align:left;">${fbMsg}</div>` : ''}`;
 }
 
+function toggleCaVerify() { caVerifyOn = !caVerifyOn; sound.playClick(); renderMitmLab(''); }
+function runMitmAttack() {
+    if (caVerifyOn) {
+        sound.playSuccess();
+        if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0);
+        renderMitmLab('🛡️ CA証明書チェックが偽の公開鍵を見抜いてブロック！正規サイトへ安全に届いたガル！', true);
+    } else {
+        sound.playAlert();
+        renderMitmLab('🚨 偽の公開鍵にすり替えられたまま送信！途中の怪盗に内容を盗聴されたぞ！（危険！）', false);
+    }
+}
+function renderMitmLab(msg, ok = false) {
+    const el = document.getElementById('s2-mitm-lab'); if (!el) return;
+    el.innerHTML = `<div class="lab-mini-title">🕵️ 中間者攻撃（偽公開鍵）vs CA証明書ブロック体験</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-pill ${caVerifyOn ? 'on' : ''}" onclick="toggleCaVerify()">CA証明書検証：${caVerifyOn ? 'ON（安全）' : 'OFF（無防備）'}</button>
+            <button type="button" class="lab-act-btn" onclick="runMitmAttack()">📨 秘密の手紙を送る</button>
+        </div>
+        ${msg ? `<div class="chk-fb show ${ok ? 'ok' : 'ng'}" style="text-align:left;">${msg}</div>` : '<div class="lab-note">まずCA検証OFFで送って危険さを体感し、次にONにして防ごう！</div>'}`;
+}
+
 function renderS2() {
     renderKeyLab();
+    renderMitmLab('');
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
         <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>封印1（暗号化）：</strong>相手へ秘密の文章を送るときに暗号化へ使う鍵は？
@@ -187,7 +212,7 @@ function chkS2(id, ok, btn) {
         sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok');
         const cnt = Object.values(s2Ok).filter(Boolean).length;
         const b = document.getElementById('badge-s2');
-        if (b) { b.textContent = `封印 ${cnt}/3`; if (cnt === 3) { b.classList.add('ok'); clearedStages[2] = true; } }
+        if (b) { b.textContent = `封印 ${cnt}/3`; if (cnt === 3) { b.classList.add('ok'); clearedStages[2] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 1); } }
         updateHud();
     } else sound.playAlert();
 }
@@ -215,7 +240,23 @@ function renderHybridSteps() {
         <div class="lab-note"><strong>${cur.title}</strong><br>${cur.desc}</div>`;
 }
 
+function setKeyGraphN(v) { keyGraphN = Number(v); if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0); renderKeyGraph(); }
+function renderKeyGraph() {
+    const el = document.getElementById('s3-key-graph'); if (!el) return;
+    const sym = (keyGraphN * (keyGraphN - 1)) / 2;
+    const pub = keyGraphN * 2;
+    const maxV = Math.max(10, sym, pub);
+    const symPct = Math.max(3, Math.round((sym / maxV) * 100));
+    const pubPct = Math.max(3, Math.round((pub / maxV) * 100));
+    el.innerHTML = `<div class="lab-mini-title">📈 人数スライダー体感：共通鍵 vs 公開鍵の鍵本数</div>
+        <div class="lab-note">通信する人数 n = <strong>${keyGraphN} 人</strong></div>
+        <input type="range" min="2" max="100" value="${keyGraphN}" oninput="setKeyGraphN(this.value)" style="width:92%;">
+        <div class="kg-row"><span>共通鍵 n(n-1)÷2</span><div class="kg-track"><div class="kg-fill sym" style="width:${symPct}%;"></div></div><strong>${sym.toLocaleString('ja-JP')}本</strong></div>
+        <div class="kg-row"><span>公開鍵 2n</span><div class="kg-track"><div class="kg-fill pub" style="width:${pubPct}%;"></div></div><strong>${pub.toLocaleString('ja-JP')}本</strong></div>`;
+}
+
 function renderS3() {
+    renderKeyGraph();
     renderHybridSteps();
     const w = document.getElementById('s3-checks'); if (!w) return;
     w.innerHTML = `
@@ -236,7 +277,7 @@ function chkS3(id, ok, btn) {
         2: ok ? '⭕ 正解！認証局(CA)がデジタル証明書を発行して公開鍵の持ち主を保証するよ！' : '❌ 惜しい！DNSはドメイン名をIPアドレスへ変換する仕組みだよ。'
     };
     if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 1); const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -347,6 +388,7 @@ function answerQuiz(qi, oi, btn) {
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
+    if (window.LegoDeepLearn) LegoDeepLearn.onAnswer(qi, oi === q.ans);
     updateHud();
 }
 function toggleAnat(qi) {
@@ -365,3 +407,56 @@ function showClear() {
 }
 
 prepareQuiz(); renderQuiz(); renderShrines(); renderShrineLab(); renderS2(); renderS3(); drawWorld(); updateHud();
+if (window.LegoDeepLearn) {
+    LegoDeepLearn.init({
+        charName: '一匹狼',
+        sound,
+        stageTodos: {
+            1: ['祠を1つ訪れる', '4つの祠を制覇'],
+            2: ['CA証明書ブロック体験', '3つの封印を解除'],
+            3: ['鍵本数スライダー操作', '確認2問を正解']
+        },
+        hintsByTitle: {
+            'Q1. 公開鍵暗号の送信側の鍵': '「受信者B本人だけが開けられる錠前」で閉めるイメージ！',
+            'Q2. デジタル署名の検証に使う鍵': 'Aの秘密鍵で作った署名は、ペアになるAのもう1本の鍵で確認！',
+            'Q3. ハッシュ関数の性質': '要約値から元の長い文章を復元できるかどうかが最大ポイント！',
+            'Q4. ハイブリッド暗号の目的': '共通鍵（速い）＋公開鍵（安全に鍵渡し）のイイトコ取りだよ！',
+            'Q5. 認証局(CA)の役割': '偽サイトにだまされないための「本人証明書」を発行する機関！',
+            'Q6. 共通鍵暗号の鍵の総数': '4角形の辺＋対角線の本数（n×(n-1)÷2）を数えよう！'
+        },
+        analogyByTitle: {
+            'Q1. 公開鍵暗号の送信側の鍵': { story: 'Bさんの「誰でも閉められる南京錠（公開鍵）」を借りてカチッと閉めれば、合鍵（秘密鍵）を持つBさんだけ開けられるガル！', trap: '自分の鍵（Aの鍵）で閉めてしまうとBさんが開けられないよ！' },
+            'Q2. デジタル署名の検証に使う鍵': { story: 'Aさんだけの特注ハンコ（秘密鍵）を、誰でも見比べられる見本（公開鍵）で確認する感じガル！', trap: '暗号化と鍵の向きが真逆だから必ず「誰の鍵か」確認！' },
+            'Q3. ハッシュ関数の性質': { story: 'ミキサーで作ったミックスジュースだよ。元のリンゴの形に戻す（復号）のは絶対に不可能ガル！', trap: '「1文字変わると全然違う値になる」性質も超重要！' },
+            'Q4. ハイブリッド暗号の目的': { story: '重い荷物はトラック（共通鍵）、トラックの鍵だけ金庫便（公開鍵）で運ぶ最強コンビガル！', trap: '全部公開鍵で暗号化すると遅すぎて実用的じゃないんだ。' },
+            'Q5. 認証局(CA)の役割': { story: '公開鍵が本物か保証してくれる「公的な市役所・パスポートセンター」ガル！', trap: 'ウイルス駆除や通信速度UPとは役割が違うよ。' },
+            'Q6. 共通鍵暗号の鍵の総数': { story: '全員が1対1で握手する回数と同じ！4人なら 4×3÷2 = 6回ガル！', trap: '÷2を忘れて 12本 と答えるのが超定番ミス！' }
+        },
+        weapons: [
+            { title: '暗号化 vs 署名', formula: '暗号=相手公開 / 署名=自分秘密', tip: '向きが真逆！「誰がロックして誰が開くか」を図で確認！' },
+            { title: 'ハッシュ＆CA', formula: '一方向・固定長 ／ 第三者保証', tip: 'ハッシュは復元不可、CAは公開鍵の持ち主を証明。' },
+            { title: '鍵の総数公式', formula: '共通鍵 n(n-1)÷2 ／ 公開鍵 2n', tip: '100人だと共通鍵4,950本 vs 公開鍵200本！' }
+        ],
+        okawariGen() {
+            const pick = Math.floor(Math.random() * 2);
+            if (pick === 0) {
+                const n = [5, 6, 8, 10, 12, 20][Math.floor(Math.random() * 6)];
+                const ans = (n * (n - 1)) / 2;
+                const opts = Array.from(new Set([`${ans}本`, `${n * (n - 1)}本`, `${n * 2}本`, `${ans + n}本`, `${ans + 2}本`, `${Math.max(1, ans - 2)}本`, `${n}本`])).slice(0, 4).sort(() => Math.random() - 0.5);
+                return { qHtml: `<strong>${n}人</strong> が互いに1対1で秘密通信をするとき、共通鍵暗号で必要な鍵の本数は？`, opts, ansIdx: opts.indexOf(`${ans}本`), exp: `${n} × (${n} − 1) ÷ 2 = <strong>${ans}本</strong>！（公開鍵なら ${n * 2}本）` };
+            }
+            const names = [['Aさん', 'Bさん'], ['たこ焼き', '柴犬'], ['図書館', '生徒']];
+            const [s, r] = names[Math.floor(Math.random() * names.length)];
+            const isEnc = Math.random() < 0.5;
+            const ans = isEnc ? `${r}の公開鍵` : `${s}の秘密鍵`;
+            const opts = [`${s}の公開鍵`, `${s}の秘密鍵`, `${r}の公開鍵`, `${r}の秘密鍵`].sort(() => Math.random() - 0.5);
+            return {
+                qHtml: isEnc
+                    ? `<strong>${s}</strong> が <strong>${r}</strong> へ秘密の内容を「<strong>暗号化</strong>」して送る際に使う鍵は？`
+                    : `<strong>${s}</strong> が <strong>${r}</strong> へ送る文書に「<strong>デジタル署名</strong>」を作成する際に使う鍵は？`,
+                opts, ansIdx: opts.indexOf(ans),
+                exp: isEnc ? `暗号化は受信者 <strong>${r}の公開鍵</strong>！` : `署名作成は送信者 <strong>${s}の秘密鍵</strong>！`
+            };
+        }
+    });
+}
