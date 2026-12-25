@@ -284,7 +284,7 @@ function chkS3(id, ok, btn) {
 const toraModal = LegoUI.createToraModal({
     modalId: 'modal-tora', title: '📘 虎の巻：公開鍵暗号・署名・CA', soundEngine: sound,
     tabs: [
-        { label: '1. 鍵の向き対照表', html: '<div class="lego-concept-card" style="margin-top:0;margin-bottom:8px;"><img src="./card_public_key.svg" alt="🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！" loading="lazy"><div class="lego-concept-meta"><h5>🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！</h5><p>暗号化＝受信者の公開鍵、復号＝受信者の秘密鍵。デジタル署名は逆の向きになるよ！</p></div></div><table class="tora-tbl"><thead><tr><th>目的</th><th>作成／暗号化</th><th>検証／復号</th></tr></thead><tbody><tr><td><strong>暗号化通信</strong></td><td><strong>相手</strong>の公開鍵</td><td><strong>相手</strong>の秘密鍵</td></tr><tr><td><strong>デジタル署名</strong></td><td><strong>自分</strong>の秘密鍵</td><td><strong>自分</strong>の公開鍵</td></tr></tbody></table><p>※ 鍵の向きが<strong>ちょうど真逆</strong>なのが共通テスト超頻出！</p>' },
+        { label: '1. 鍵の向き対照表', html: '<div class="lego-concept-card" style="margin-top:0;margin-bottom:8px;"><img src="./card_public_key.jpg" alt="🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！" loading="lazy"><div class="lego-concept-meta"><h5>🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！</h5><p>暗号化＝受信者の公開鍵、復号＝受信者の秘密鍵。デジタル署名は逆の向きになるよ！</p></div></div><table class="tora-tbl"><thead><tr><th>目的</th><th>作成／暗号化</th><th>検証／復号</th></tr></thead><tbody><tr><td><strong>暗号化通信</strong></td><td><strong>相手</strong>の公開鍵</td><td><strong>相手</strong>の秘密鍵</td></tr><tr><td><strong>デジタル署名</strong></td><td><strong>自分</strong>の秘密鍵</td><td><strong>自分</strong>の公開鍵</td></tr></tbody></table><p>※ 鍵の向きが<strong>ちょうど真逆</strong>なのが共通テスト超頻出！</p>' },
         { label: '2. ハッシュ関数', html: '<p>・任意のデータ → <strong>固定長</strong>の要約値を出力</p><p>・一方向性のため<strong>元の文へ復元不可</strong></p><p>・1文字変更で出力が激変 → <strong>改ざん検知</strong>に利用！</p>' },
         { label: '3. ハイブリッド', html: '<p>① <strong>CA証明書</strong>でサイトの公開鍵を本人確認</p><p>② <strong>公開鍵暗号</strong>で共通鍵を安全共有</p><p>③ <strong>共通鍵暗号</strong>で本文を爆速暗号化</p>' },
     ]
@@ -294,7 +294,7 @@ const toraModal = LegoUI.createToraModal({
 const quizDataRaw = [
     {
         title: 'Q1. 公開鍵暗号の送信側の鍵',
-        conceptCard: {"img": "./card_public_key.svg", "title": "🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！", "caption": "暗号化＝受信者の公開鍵、復号＝受信者の秘密鍵。デジタル署名は逆の向きになるよ！"},
+        conceptCard: {"img": "./card_public_key.jpg", "title": "🔐 1コマ攻略：公開鍵暗号は「南京錠を配り、秘密鍵で開ける」！", "caption": "暗号化＝受信者の公開鍵、復号＝受信者の秘密鍵。デジタル署名は逆の向きになるよ！"},
         text: '図のように Aさんが Bさんへ秘密のメッセージを送るとき、暗号化に使う鍵はどれか。',
         svg: '<div class="mock-vis-wrap"><div class="mock-vis-cap">📊 図1：問題資料</div><div class="mock-vis-svg-box"><svg viewBox="0 0 400 58" width="100%" style="max-width:400px;"><rect x="16" y="14" width="76" height="30" rx="6" fill="#1E3A8A" stroke="#38BDF8"/><text x="54" y="33" fill="#FFF" font-size="11" text-anchor="middle">Aさん(送信)</text><line x1="92" y1="29" x2="300" y2="29" stroke="#FACC15" stroke-width="2"/><text x="196" y="21" fill="#FEF08A" font-size="10" text-anchor="middle">暗号化 [ ? ] でロック</text><rect x="302" y="14" width="76" height="30" rx="6" fill="#065F46" stroke="#34D399"/><text x="340" y="33" fill="#FFF" font-size="11" text-anchor="middle">Bさん(受信)</text></svg></div></div>',
         opts: ['Aさんの公開鍵', 'Aさんの秘密鍵', 'Bさんの公開鍵', 'Bさんの秘密鍵'],
